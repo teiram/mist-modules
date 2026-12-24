@@ -60,6 +60,7 @@ parameter OSD_Y_OFFSET = 10'd0;
 parameter SD_HCNT_WIDTH = 9;
 parameter COLOR_DEPTH = 6;      // 1-8
 parameter OSD_AUTO_CE = 1'b1;
+parameter OSD_WIDE_15K = 1'b0;  // OSD of the usual width at 15 kHz, with clocks over 40 MHz
 parameter SYNC_AND = 1'b0;      // 0 - XOR, 1 - AND
 parameter USE_BLANKS = 1'b0;    // Honor H/VBlank signals?
 parameter SD_HSCNT_WIDTH = 12;
@@ -108,6 +109,7 @@ osd #(OSD_X_OFFSET, OSD_Y_OFFSET, OSD_COLOR, OSD_AUTO_CE, USE_BLANKS, OUT_COLOR_
 (
 	.clk_sys ( clk_sys ),
 	.rotate  ( rotate  ),
+	.wide    ( OSD_WIDE_15K && scandoubler_disable ),
 	.ce      ( pixel_ena ),
 	.SPI_DI  ( SPI_DI  ),
 	.SPI_SCK ( SPI_SCK ),

@@ -14,6 +14,9 @@ module osd (
 
 	input  [1:0] rotate, //[0] - rotate [1] - left or right
 
+	// OSD_AUTO_CE: pixels of more than 6 clocks, for 15 kHz lines with a fast clock
+	input        wide,
+
 	// VGA signals coming from core
 	input [OUT_COLOR_DEPTH-1:0] R_in,
 	input [OUT_COLOR_DEPTH-1:0] G_in,
@@ -109,8 +112,8 @@ wire doublescan = (dsp_height>350);
 reg auto_ce_pix;
 always @(posedge clk_sys) begin : cedetect
 	reg [15:0] cnt = 0;
-	reg  [2:0] pixsz;
-	reg  [2:0] pixcnt;
+	reg  [3:0] pixsz;
+	reg  [3:0] pixcnt;
 	reg        hs;
 	reg        hb;
 
@@ -130,7 +133,11 @@ always @(posedge clk_sys) begin : cedetect
 		else if(cnt <= OSD_WIDTH_PADDED * 4) pixsz <= 2;
 		else if(cnt <= OSD_WIDTH_PADDED * 5) pixsz <= 3;
 		else if(cnt <= OSD_WIDTH_PADDED * 6) pixsz <= 4;
-		else pixsz <= 5;
+		else if(!wide || cnt <= OSD_WIDTH_PADDED * 7) pixsz <= 5;
+		else if(cnt <= OSD_WIDTH_PADDED * 9) pixsz <= 7;
+		else if(cnt <= OSD_WIDTH_PADDED * 11) pixsz <= 9;
+		else if(cnt <= OSD_WIDTH_PADDED * 14) pixsz <= 11;
+		else pixsz <= 15;
 
 		pixcnt <= 0;
 		auto_ce_pix <= 1;
